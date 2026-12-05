@@ -1,7 +1,9 @@
 const grid = document.getElementById("product-grid");
 const searchInput = document.getElementById("searchInput");
+const categoryOptions = document.getElementById("categoryOptions");
 
 let allProducts = [];
+let selectedCategories = [];
 
 function viewProduct(id) {
     localStorage.setItem("productId", id);
@@ -13,6 +15,7 @@ function showProducts(list) {
 
     list.forEach((product) => {
         const category = product.category || "Other";
+
         if (!categories[category]) {
             categories[category] = [];
         }
@@ -48,12 +51,41 @@ function showProducts(list) {
     grid.innerHTML = html;
 }
 
+function showCategories() {
+    const categories = [];
+
+    allProducts.forEach((product) => {
+        const category = product.category || "Other";
+
+        if (!categories.includes(category)) {
+            categories.push(category);
+        }
+    });
+
+    categories.sort();
+
+    categories.forEach((category, index) => {
+        const item = document.createElement("div");
+        item.className = "form-check";
+
+        item.innerHTML =
+            '<input class="form-check-input" type="checkbox" value="' + category + '" id="category' + index + '">' +
+            '<label class="form-check-label" for="category' + index + '">' + category.toUpperCase() + '</label>';
+
+        categoryOptions.appendChild(item);
+    });
+}
+
 function updateList() {
     const word = searchInput.value.toLowerCase();
     const result = [];
 
     allProducts.forEach((product) => {
-        if (product.title.toLowerCase().includes(word)) {
+        const category = product.category || "Other";
+        const matchesSearch = product.title.toLowerCase().includes(word);
+        const matchesCategory = selectedCategories.length === 0 || selectedCategories.includes(category);
+
+        if (matchesSearch && matchesCategory) {
             result.push(product);
         }
     });
@@ -61,13 +93,28 @@ function updateList() {
     showProducts(result);
 }
 
+categoryOptions.addEventListener("change", function (event) {
+    const category = event.target.value;
+
+    if (event.target.checked) {
+        selectedCategories.push(category);
+    } else {
+        selectedCategories = selectedCategories.filter((item) => item !== category);
+    }
+
+    updateList();
+});
+
+searchInput.addEventListener("input", updateList);
+
 fetch("https://dummyjson.com/products?limit=0")
     .then((response) => response.json())
     .then((data) => {
         const myProducts = JSON.parse(localStorage.getItem("myProducts")) || [];
+
         allProducts = myProducts.concat(data.products);
+
+        showCategories();
         updateList();
     })
     .catch((error) => console.log(error));
-
-searchInput.addEventListener("input", updateList);
