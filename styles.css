@@ -52,3 +52,12 @@
 body {
     font-family: "Vietnam Pro", sans-serif;
 }
+.filter-menu {
+    min-width: 220px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.filter-menu .form-check {
+    padding: 5px 0 5px 25px;
+}
